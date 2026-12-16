@@ -201,12 +201,15 @@ jobs:
           done
 
       - name: Deploy to Kubernetes Cluster (when KUBE_CONFIG_DATA secret is configured)
-        if: ${{ secrets.KUBE_CONFIG_DATA != '' }}
         env:
           KUBE_CONFIG_DATA: ${{ secrets.KUBE_CONFIG_DATA }}
           SHORT_SHA: ${{ needs.push-registry.outputs.short_sha }}
           OWNER_LC: ${{ needs.push-registry.outputs.repo_owner_lc }}
         run: |
+          if [ -z "$KUBE_CONFIG_DATA" ]; then
+            echo "KUBE_CONFIG_DATA secret not set; skipping remote Kubernetes rollout."
+            exit 0
+          fi
           mkdir -p ~/.kube
           echo "$KUBE_CONFIG_DATA" | base64 --decode > ~/.kube/config
           chmod 600 ~/.kube/config
@@ -226,18 +229,24 @@ jobs:
           kubectl -n smart-auto-care rollout status deployment/smart-auto-care-worker --timeout=180s
 
       - name: Trigger Live Cloud Redeploy Webhook (Render / Koyeb)
-        if: ${{ secrets.DEPLOY_HOOK_URL != '' }}
         env:
           DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
         run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "DEPLOY_HOOK_URL secret not set; skipping cloud redeploy webhook."
+            exit 0
+          fi
           echo "Triggering zero-downtime live deployment webhook..."
           curl -fsSL -X POST "$DEPLOY_HOOK_URL"
 
       - name: Automated Live Verification Check (GET /health)
-        if: ${{ secrets.LIVE_APP_URL != '' }}
         env:
           LIVE_APP_URL: ${{ secrets.LIVE_APP_URL }}
         run: |
+          if [ -z "$LIVE_APP_URL" ]; then
+            echo "LIVE_APP_URL secret not set; skipping live HTTP verification."
+            exit 0
+          fi
           echo "Verifying live production endpoint: ${LIVE_APP_URL}/health"
           for i in 1 2 3 4 5 6; do
             RESPONSE=$(curl -fsSL "${LIVE_APP_URL}/health" || true)
