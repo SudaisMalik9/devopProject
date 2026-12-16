@@ -1,0 +1,29 @@
+# Environment & Secrets (NEVER commit credentials)
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+*firebase-adminsdk*.json
+.firebaserc
+firebase-debug.log
+firestore-debug.log
+
+# Node.js
+node_modules/
+**/node_modules/
+coverage/
+**/coverage/
+npm-debug.log*
+
+# Flutter / Dart
+src/mobile_app/.dart_tool/
+src/mobile_app/.packages
+src/mobile_app/build/
+src/mobile_app/.flutter-plugins
+src/mobile_app/.flutter-plugins-dependencies
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

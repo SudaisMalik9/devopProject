@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B192C"/>
+      <stop offset="100%" stop-color="#102A43"/>
+    </linearGradient>
+    <linearGradient id="blueCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1565C0"/>
+      <stop offset="100%" stop-color="#1E88E5"/>
+    </linearGradient>
+    <linearGradient id="tealCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00695C"/>
+      <stop offset="100%" stop-color="#00897B"/>
+    </linearGradient>
+    <linearGradient id="amberCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E65100"/>
+      <stop offset="100%" stop-color="#FB8C00"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64B5F6"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFB74D"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4DB6AC"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="760" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <text x="640" y="48" text-anchor="middle" fill="#FFFFFF" font-size="26" font-weight="700">Smart Auto Care — End-to-End DevOps &amp; CI/CD Architecture</text>
+  <text x="640" y="74" text-anchor="middle" fill="#90CAF9" font-size="14">Flutter Mobile App • Node.js Microservices • Firebase Cloud Firestore • GitHub Actions • GHCR • Kubernetes • Prometheus + Loki + Grafana</text>
+
+  <!-- Layer 1: Developer & Source Control -->
+  <rect x="36" y="105" width="230" height="170" rx="16" fill="#16324F" stroke="#42A5F5" stroke-width="1.5"/>
+  <text x="151" y="135" text-anchor="middle" fill="#64B5F6" font-size="13" font-weight="700">1. SOURCE CONTROL</text>
+  <rect x="56" y="150" width="190" height="48" rx="10" fill="url(#blueCard)"/>
+  <text x="151" y="172" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">GitHub (devopProject)</text>
+  <text x="151" y="189" text-anchor="middle" fill="#E3F2FD" font-size="11">Feature Branches + Protected main</text>
+  <rect x="56" y="210" width="190" height="48" rx="10" fill="#1E3F66" stroke="#64B5F6" stroke-width="1"/>
+  <text x="151" y="232" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="600">PR Reviews &amp; Repo Secrets</text>
+  <text x="151" y="248" text-anchor="middle" fill="#B3E5FC" font-size="10">Zero Hardcoded Credentials</text>
+
+  <!-- Layer 2: GitHub Actions CI/CD -->
+  <rect x="316" y="105" width="510" height="170" rx="16" fill="#16324F" stroke="#42A5F5" stroke-width="1.5"/>
+  <text x="571" y="135" text-anchor="middle" fill="#64B5F6" font-size="13" font-weight="700">2. AUTOMATED CI/CD PIPELINE (GITHUB ACTIONS)</text>
+
+  <rect x="334" y="154" width="108" height="96" rx="10" fill="#1E3F66" stroke="#64B5F6"/>
+  <text x="388" y="178" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Lint &amp; Test</text>
+  <text x="388" y="198" text-anchor="middle" fill="#BBDEFB" font-size="10">ESLint + Jest</text>
+  <text x="388" y="214" text-anchor="middle" fill="#BBDEFB" font-size="10">Flutter Analyze</text>
+  <text x="388" y="230" text-anchor="middle" fill="#BBDEFB" font-size="10">&amp; Widget Tests</text>
+
+  <rect x="456" y="154" width="108" height="96" rx="10" fill="#1E3F66" stroke="#64B5F6"/>
+  <text x="510" y="178" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Build &amp; Scan</text>
+  <text x="510" y="198" text-anchor="middle" fill="#BBDEFB" font-size="10">Multi-Stage</text>
+  <text x="510" y="214" text-anchor="middle" fill="#BBDEFB" font-size="10">Non-Root Check</text>
+  <text x="510" y="230" text-anchor="middle" fill="#FFCC80" font-size="10">Trivy CVE Scan</text>
+
+  <rect x="578" y="154" width="108" height="96" rx="10" fill="#1E3F66" stroke="#64B5F6"/>
+  <text x="632" y="178" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Push GHCR</text>
+  <text x="632" y="198" text-anchor="middle" fill="#BBDEFB" font-size="10">ghcr.io tags:</text>
+  <text x="632" y="214" text-anchor="middle" fill="#80CBC4" font-size="10">:latest</text>
+  <text x="632" y="230" text-anchor="middle" fill="#80CBC4" font-size="10">:sha-xxxxxxx</text>
+
+  <rect x="700" y="154" width="110" height="96" rx="10" fill="url(#tealCard)"/>
+  <text x="755" y="178" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">CD &amp; Verify</text>
+  <text x="755" y="198" text-anchor="middle" fill="#E0F2F1" font-size="10">K8s Rollout</text>
+  <text x="755" y="214" text-anchor="middle" fill="#E0F2F1" font-size="10">Render Webhook</text>
+  <text x="755" y="230" text-anchor="middle" fill="#FFF59D" font-size="10">GET /health Check</text>
+
+  <!-- Layer 3: Container Registry -->
+  <rect x="876" y="105" width="368" height="170" rx="16" fill="#16324F" stroke="#42A5F5" stroke-width="1.5"/>
+  <text x="1060" y="135" text-anchor="middle" fill="#64B5F6" font-size="13" font-weight="700">3. CONTAINER REGISTRY (GHCR.IO)</text>
+  <rect x="898" y="152" width="324" height="48" rx="10" fill="#1E3F66" stroke="#80CBC4"/>
+  <text x="1060" y="173" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">ghcr.io/sudaismalik9/devopproject-backend</text>
+  <text x="1060" y="190" text-anchor="middle" fill="#B2DFDB" font-size="11">Node 22 Alpine • Non-Root UID 1001 • Port 5000</text>
+  <rect x="898" y="212" width="324" height="48" rx="10" fill="#1E3F66" stroke="#80CBC4"/>
+  <text x="1060" y="233" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">ghcr.io/sudaismalik9/devopproject-worker</text>
+  <text x="1060" y="250" text-anchor="middle" fill="#B2DFDB" font-size="11">Maintenance Reminder Worker • Non-Root • Port 5001</text>
+
+  <!-- Arrows Row 1 -->
+  <line x1="266" y1="190" x2="314" y2="190" stroke="#64B5F6" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="442" y1="202" x2="454" y2="202" stroke="#64B5F6" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="564" y1="202" x2="576" y2="202" stroke="#64B5F6" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="686" y1="202" x2="698" y2="202" stroke="#64B5F6" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="826" y1="190" x2="874" y2="190" stroke="#64B5F6" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Layer 4: Flutter Mobile App -->
+  <rect x="36" y="325" width="230" height="395" rx="16" fill="#16324F" stroke="#4DB6AC" stroke-width="1.5"/>
+  <text x="151" y="355" text-anchor="middle" fill="#80CBC4" font-size="13" font-weight="700">4. MOBILE CLIENT (FLUTTER)</text>
+  <rect x="56" y="375" width="190" height="72" rx="12" fill="url(#blueCard)"/>
+  <text x="151" y="401" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">Smart Auto Care App</text>
+  <text x="151" y="421" text-anchor="middle" fill="#E3F2FD" font-size="11">Android &amp; iOS (Mobile-Only)</text>
+  <text x="151" y="437" text-anchor="middle" fill="#FFF59D" font-size="10">Displays Live App Version</text>
+
+  <rect x="56" y="464" width="190" height="52" rx="10" fill="#1E3F66"/>
+  <text x="151" y="486" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="600">Vehicle Owner Portal</text>
+  <text x="151" y="503" text-anchor="middle" fill="#BBDEFB" font-size="10">Vehicles, Reminders &amp; Booking</text>
+
+  <rect x="56" y="528" width="190" height="52" rx="10" fill="#1E3F66"/>
+  <text x="151" y="550" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="600">Workshop &amp; Driver</text>
+  <text x="151" y="567" text-anchor="middle" fill="#BBDEFB" font-size="10">Job Status, Pickups &amp; Invoices</text>
+
+  <rect x="56" y="592" width="190" height="52" rx="10" fill="#1E3F66"/>
+  <text x="151" y="614" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="600">Admin Portal</text>
+  <text x="151" y="631" text-anchor="middle" fill="#BBDEFB" font-size="10">Workshops &amp; Live Health View</text>
+
+  <rect x="56" y="656" width="190" height="46" rx="10" fill="#0F2942" stroke="#4DB6AC"/>
+  <text x="151" y="676" text-anchor="middle" fill="#80CBC4" font-size="11" font-weight="700">HTTPS REST + JSON</text>
+  <text x="151" y="692" text-anchor="middle" fill="#B2DFDB" font-size="10">/health • /api/vehicles • /api/bookings</text>
+
+  <!-- Layer 5: Kubernetes Cluster & Cloud Hosting + Firebase -->
+  <rect x="316" y="325" width="510" height="395" rx="16" fill="#16324F" stroke="#4DB6AC" stroke-width="1.5"/>
+  <text x="571" y="355" text-anchor="middle" fill="#80CBC4" font-size="13" font-weight="700">5. KUBERNETES ORCHESTRATION (namespace: smart-auto-care)</text>
+
+  <!-- Ingress / NodePort -->
+  <rect x="340" y="372" width="462" height="46" rx="10" fill="url(#tealCard)"/>
+  <text x="571" y="393" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">NGINX Ingress / NodePort (30080)  •  Render Cloud HTTPS Public Endpoint</text>
+  <text x="571" y="409" text-anchor="middle" fill="#E0F2F1" font-size="10">Zero-Downtime Rolling Updates (maxUnavailable: 0, HPA 2–5 Replicas)</text>
+
+  <!-- Backend Pods -->
+  <rect x="340" y="434" width="230" height="122" rx="12" fill="#1E3F66" stroke="#64B5F6"/>
+  <text x="455" y="458" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Backend API Deployment</text>
+  <text x="455" y="476" text-anchor="middle" fill="#80CBC4" font-size="11">2 Replicas • Port 5000</text>
+  <text x="455" y="496" text-anchor="middle" fill="#BBDEFB" font-size="10">• Liveness (/health) &amp; Readiness (/ready)</text>
+  <text x="455" y="512" text-anchor="middle" fill="#BBDEFB" font-size="10">• Prometheus (/metrics) via prom-client</text>
+  <text x="455" y="528" text-anchor="middle" fill="#BBDEFB" font-size="10">• Pino Structured JSON Logs -&gt; stdout</text>
+  <text x="455" y="544" text-anchor="middle" fill="#FFF59D" font-size="10">• ConfigMap + K8s Secrets</text>
+
+  <!-- Worker Pod -->
+  <rect x="590" y="434" width="212" height="122" rx="12" fill="#1E3F66" stroke="#64B5F6"/>
+  <text x="696" y="458" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Reminder Worker</text>
+  <text x="696" y="476" text-anchor="middle" fill="#80CBC4" font-size="11">ClusterIP Internal • Port 5001</text>
+  <text x="696" y="496" text-anchor="middle" fill="#BBDEFB" font-size="10">• Scans mileage thresholds</text>
+  <text x="696" y="512" text-anchor="middle" fill="#BBDEFB" font-size="10">• Internal DNS to Backend</text>
+  <text x="696" y="528" text-anchor="middle" fill="#BBDEFB" font-size="10">• Exposes /health &amp; /metrics</text>
+  <text x="696" y="544" text-anchor="middle" fill="#BBDEFB" font-size="10">• Non-Root UID 1001</text>
+
+  <!-- Firebase Cloud Firestore -->
+  <rect x="340" y="584" width="462" height="114" rx="14" fill="url(#amberCard)"/>
+  <text x="571" y="612" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">Firebase Cloud Firestore (Managed Backend Database)</text>
+  <text x="571" y="634" text-anchor="middle" fill="#FFF3E0" font-size="11">Collections: vehicles • workshops • bookings • reminders • users</text>
+  <text x="571" y="654" text-anchor="middle" fill="#FFF3E0" font-size="11">Admin SDK Server Access + Hardened firestore.rules + Composite Indexes</text>
+  <text x="571" y="676" text-anchor="middle" fill="#FFE0B2" font-size="10">100% Free Spark Tier • Credentials Injected via K8s Secrets / Env Vars</text>
+
+  <!-- Layer 6: Full-Stack Observability -->
+  <rect x="876" y="325" width="368" height="395" rx="16" fill="#16324F" stroke="#FFB74D" stroke-width="1.5"/>
+  <text x="1060" y="355" text-anchor="middle" fill="#FFB74D" font-size="13" font-weight="700">6. OBSERVABILITY STACK</text>
+
+  <rect x="898" y="376" width="324" height="82" rx="12" fill="#1E3F66" stroke="#FFB74D"/>
+  <text x="1060" y="400" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Prometheus (Metrics &amp; Alerting)</text>
+  <text x="1060" y="420" text-anchor="middle" fill="#FFE0B2" font-size="11">Scrapes /metrics every 15s (API + Worker)</text>
+  <text x="1060" y="438" text-anchor="middle" fill="#FFCC80" font-size="10">Alert Rule: HTTP 5xx Error Rate &gt; 5% for 2m</text>
+
+  <rect x="898" y="476" width="324" height="82" rx="12" fill="#1E3F66" stroke="#FFB74D"/>
+  <text x="1060" y="500" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Grafana Loki + Promtail (Logging)</text>
+  <text x="1060" y="520" text-anchor="middle" fill="#FFE0B2" font-size="11">Collects container stdout/stderr JSON logs</text>
+  <text x="1060" y="538" text-anchor="middle" fill="#FFCC80" font-size="10">Indexed labels: service, level, app_version</text>
+
+  <rect x="898" y="576" width="324" height="122" rx="12" fill="url(#blueCard)"/>
+  <text x="1060" y="602" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">Grafana + Grafana Cloud Free Tier</text>
+  <text x="1060" y="624" text-anchor="middle" fill="#E3F2FD" font-size="11">(a) HTTP Request Rate &amp; P95/P99 Latency</text>
+  <text x="1060" y="642" text-anchor="middle" fill="#E3F2FD" font-size="11">(b) HTTP 5xx Error Rate + Alert Status</text>
+  <text x="1060" y="660" text-anchor="middle" fill="#E3F2FD" font-size="11">(c) System CPU &amp; Memory Consumption</text>
+  <text x="1060" y="678" text-anchor="middle" fill="#FFF59D" font-size="11">(d) Live Loki Log Stream Search Panel</text>
+
+  <!-- Connecting Arrows between Layers -->
+  <line x1="266" y1="495" x2="338" y2="495" stroke="#4DB6AC" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <line x1="455" y1="556" x2="455" y2="582" stroke="#FFB74D" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+  <line x1="570" y1="495" x2="588" y2="495" stroke="#64B5F6" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1060" y1="275" x2="1060" y2="305" stroke="#64B5F6" stroke-width="2"/>
+  <line x1="1060" y1="305" x2="571" y2="305" stroke="#64B5F6" stroke-width="2"/>
+  <line x1="571" y1="305" x2="571" y2="323" stroke="#64B5F6" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="802" y1="468" x2="896" y2="420" stroke="#FFB74D" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+  <line x1="802" y1="518" x2="896" y2="518" stroke="#FFB74D" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+</svg>
