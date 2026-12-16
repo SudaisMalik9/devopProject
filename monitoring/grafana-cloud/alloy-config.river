@@ -1,0 +1,32 @@
+// Grafana Cloud Free Tier Integration (Grafana Alloy)
+// Streams Smart Auto Care Prometheus metrics + container logs to Grafana Cloud Free Forever.
+// Set GRAFANA_CLOUD_* env vars before running Grafana Alloy.
+
+prometheus.scrape "smart_auto_care" {
+  targets = [
+    { "__address__" = "backend:5000", "service" = "smart-auto-care-backend" },
+    { "__address__" = "worker:5001", "service" = "smart-auto-care-worker" },
+  ]
+  scrape_interval = "15s"
+  forward_to = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+prometheus.remote_write "grafana_cloud" {
+  endpoint {
+    url = env("GRAFANA_CLOUD_PROM_URL")
+    basic_auth {
+      username = env("GRAFANA_CLOUD_PROM_USER")
+      password = env("GRAFANA_CLOUD_API_KEY")
+    }
+  }
+}
+
+loki.write "grafana_cloud" {
+  endpoint {
+    url = env("GRAFANA_CLOUD_LOKI_URL")
+    basic_auth {
+      username = env("GRAFANA_CLOUD_LOKI_USER")
+      password = env("GRAFANA_CLOUD_API_KEY")
+    }
+  }
+}

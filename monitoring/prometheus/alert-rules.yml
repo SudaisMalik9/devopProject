@@ -1,0 +1,41 @@
+groups:
+  - name: smart-auto-care-alerts
+    interval: 15s
+    rules:
+      - alert: HighHttp5xxErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status_code=~"5.."}[2m]))
+            /
+            clamp_min(sum(rate(http_requests_total[2m])), 0.001)
+          ) * 100 > 5
+        for: 2m
+        labels:
+          severity: critical
+          service: smart-auto-care-backend
+        annotations:
+          summary: "High HTTP 5xx error rate on Smart Auto Care API"
+          description: "HTTP 5xx error rate has exceeded 5% over the last 2 minutes (current value: {{ $value | printf \"%.2f\" }}%)."
+
+      - alert: HighRequestLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(http_request_duration_seconds_bucket[5m])) by (le)
+          ) > 1
+        for: 2m
+        labels:
+          severity: warning
+          service: smart-auto-care-backend
+        annotations:
+          summary: "Elevated P95 HTTP response latency (> 1s)"
+          description: "Smart Auto Care API P95 latency is {{ $value | printf \"%.3f\" }}s over the last 5 minutes."
+
+      - alert: SmartAutoCareServiceDown
+        expr: up{job=~"smart-auto-care-.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Smart Auto Care microservice unreachable"
+          description: "Prometheus cannot scrape {{ $labels.job }} for more than 1 minute."
