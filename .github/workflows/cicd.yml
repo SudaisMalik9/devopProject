@@ -109,7 +109,7 @@ jobs:
           test "$WORKER_UID" != "0"
 
       - name: Trivy vulnerability scan (Backend image)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: smart-auto-care-backend:ci
           format: table
@@ -118,7 +118,7 @@ jobs:
           severity: CRITICAL,HIGH
 
       - name: Trivy vulnerability scan (Worker image)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: smart-auto-care-worker:ci
           format: table
