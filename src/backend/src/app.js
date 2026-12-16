@@ -8,11 +8,14 @@ const { getVersionInfo } = require('./config/version');
 const { getDatabaseStatus } = require('./config/firebase');
 
 const healthRoutes = require('./routes/health');
+const authRoutes = require('./routes/auth');
 const vehicleRoutes = require('./routes/vehicles');
 const workshopRoutes = require('./routes/workshops');
 const bookingRoutes = require('./routes/bookings');
 const reminderRoutes = require('./routes/reminders');
 const dashboardRoutes = require('./routes/dashboard');
+const chatRoutes = require('./routes/chat');
+const staffRoutes = require('./routes/staff');
 
 function createApp() {
   const app = express();
@@ -36,7 +39,6 @@ function createApp() {
 
   app.use(metricsMiddleware);
 
-  // Root API info endpoint (JSON — mobile app backend service, no web app)
   app.get('/', (req, res) => {
     const versionInfo = getVersionInfo();
     const dbStatus = getDatabaseStatus();
@@ -51,16 +53,19 @@ function createApp() {
         readiness: '/ready',
         version: '/api/version',
         metrics: '/metrics',
+        auth: '/api/auth',
         vehicles: '/api/vehicles',
         workshops: '/api/workshops',
         bookings: '/api/bookings',
         reminders: '/api/reminders',
+        staff: '/api/staff',
+        chat: '/api/chat',
+        assistant: '/api/chat/assistant',
         dashboardSummary: '/api/dashboard/summary',
       },
     });
   });
 
-  // Prometheus scrape endpoint
   app.get('/metrics', async (req, res) => {
     try {
       res.set('Content-Type', register.contentType);
@@ -71,13 +76,15 @@ function createApp() {
   });
 
   app.use('/', healthRoutes);
+  app.use('/api/auth', authRoutes);
   app.use('/api/vehicles', vehicleRoutes);
   app.use('/api/workshops', workshopRoutes);
   app.use('/api/bookings', bookingRoutes);
   app.use('/api/reminders', reminderRoutes);
   app.use('/api/dashboard', dashboardRoutes);
+  app.use('/api/chat', chatRoutes);
+  app.use('/api/staff', staffRoutes);
 
-  // 404 handler
   app.use((req, res) => {
     res.status(404).json({
       error: 'Endpoint not found',
@@ -85,7 +92,6 @@ function createApp() {
     });
   });
 
-  // Global error handler
   app.use((err, req, res, _next) => {
     logger.error({ err, path: req.originalUrl, method: req.method }, 'Unhandled API error');
     res.status(err.statusCode || 500).json({

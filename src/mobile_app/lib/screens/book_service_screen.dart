@@ -8,6 +8,7 @@ class BookServiceScreen extends StatefulWidget {
   final List<Vehicle> vehicles;
   final List<Workshop> workshops;
   final Workshop? initialWorkshop;
+  final String? initialService;
 
   const BookServiceScreen({
     super.key,
@@ -15,6 +16,7 @@ class BookServiceScreen extends StatefulWidget {
     required this.vehicles,
     required this.workshops,
     this.initialWorkshop,
+    this.initialService,
   });
 
   @override
@@ -63,6 +65,10 @@ class _BookServiceScreenState extends State<BookServiceScreen> {
         (widget.workshops.isNotEmpty ? widget.workshops.first : null);
     _selectedVehicle =
         widget.vehicles.isNotEmpty ? widget.vehicles.first : null;
+    if (widget.initialService != null &&
+        _services.contains(widget.initialService)) {
+      _selectedService = widget.initialService!;
+    }
   }
 
   @override
