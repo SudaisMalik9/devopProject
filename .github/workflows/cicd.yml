@@ -55,11 +55,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 17 (for Android APK build)
+      - name: Setup Java 21 (for Android APK build)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Setup Flutter SDK
         uses: subosito/flutter-action@v2
@@ -76,7 +76,7 @@ jobs:
 
       - name: Build Android Release APK
         working-directory: src/mobile_app
-        run: flutter build apk --release
+        run: flutter build apk --release --android-skip-build-dependency-validation
 
       - name: Upload Smart Auto Care APK artifact
         uses: actions/upload-artifact@v4
