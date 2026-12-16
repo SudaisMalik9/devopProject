@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+**/node_modules
+coverage
+**/coverage
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+src/mobile_app/build
+src/mobile_app/.dart_tool
+firebase-debug.log
+*.json.secret
+serviceAccountKey.json

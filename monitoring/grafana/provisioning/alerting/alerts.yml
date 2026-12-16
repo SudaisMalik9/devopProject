@@ -1,0 +1,54 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: SmartAutoCareAlerts
+    folder: Smart Auto Care
+    interval: 1m
+    rules:
+      - uid: smart-auto-care-high-5xx
+        title: High HTTP 5xx Error Rate (>5% for 2m)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: "(sum(rate(http_requests_total{status_code=~\"5..\"}[2m])) / clamp_min(sum(rate(http_requests_total[2m])), 0.001)) * 100"
+              intervalMs: 15000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params:
+                      - 5
+                    type: gt
+              refId: C
+        for: 2m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: "Smart Auto Care HTTP 5xx error rate exceeded 5% over 2 minutes"
+        labels:
+          severity: critical
+          service: smart-auto-care-backend

@@ -1,0 +1,624 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Smart Auto Care (Cloud Firestore Standard)
+// ===============================================================
+//
+// Architecture Note:
+// All primary mobile app traffic flows through the trusted Node.js
+// Express backend using the Firebase Admin SDK (which bypasses client
+// rules with server-side validation). These rules enforce strict
+// least-privilege defense-in-depth for any direct client SDK access.
+//
+// Authority Source:
+// Elevated roles MUST be granted exclusively via Firebase Auth custom
+// claims (`request.auth.token.role` in ['admin', 'workshop', 'driver']
+// and `request.auth.token.workshopId` for workshop managers). Client-
+// writable document fields are NEVER trusted for authorization.
+//
+// ---------------------------------------------------------------
+// Collection: workshops
+// Document ID: {workshopId} (e.g., ws-2001)
+// Fields:
+//   - id: string (optional, 1..64 chars, must equal workshopId, immutable)
+//   - name: string (required, 1..120 chars)
+//   - location: string (required, 1..200 chars)
+//   - city: string (required, 1..80 chars)
+//   - phone: string (required, 7..30 chars, valid phone format)
+//   - rating: number (required, 0..5)
+//   - verified: bool (required)
+//   - openHours: string (required, 1..80 chars)
+//   - services: list<string> (required, 1..20 items from allowed service catalog)
+//   - createdAt: timestamp (required on create, recent; immutable on update)
+//   - updatedAt: timestamp (required, recent)
+//
+// ---------------------------------------------------------------
+// Collection: vehicles
+// Document ID: {vehicleId} (e.g., veh-1001)
+// Fields:
+//   - id: string (optional, 1..64 chars, must equal vehicleId, immutable)
+//   - ownerId: string (required, 1..128 chars, == auth.uid on owner create, immutable)
+//   - ownerName: string (required, 1..100 chars)
+//   - registrationNumber: string (required, 2..24 chars, alphanumeric/space/hyphen)
+//   - make: string (required, 1..60 chars)
+//   - model: string (required, 1..80 chars)
+//   - year: int (required, 1980..2035)
+//   - type: string (required, enum: Car, SUV, Truck, Van, Hatchback, Sedan, Motorcycle, Pickup, Other)
+//   - fuelType: string (required, enum: Petrol, Diesel, Hybrid, Electric, CNG, LPG)
+//   - transmission: string (required, enum: Automatic, Manual, CVT, Semi-Automatic)
+//   - mileage: int (required, 0..2000000)
+//   - nextServiceMileage: int (required, >= mileage && <= 2100000)
+//   - color: string (required, 1..40 chars)
+//   - createdAt: timestamp (required on create, recent; immutable on update)
+//   - updatedAt: timestamp (required, recent)
+//
+// ---------------------------------------------------------------
+// Collection: bookings
+// Document ID: {bookingId} (e.g., bk-3001)
+// Fields:
+//   - id: string (optional, 1..64 chars, must equal bookingId, immutable)
+//   - ownerId: string (required, 1..128 chars, == auth.uid on owner create, immutable)
+//   - ownerName: string (required, 1..100 chars)
+//   - vehicleId: string | null (optional, 1..64 chars if non-null)
+//   - vehicleLabel: string (required, 1..120 chars)
+//   - workshopId: string | null (optional, 1..64 chars if non-null)
+//   - workshopName: string (required, 1..120 chars)
+//   - workshopLocation: string (required, 1..200 chars)
+//   - serviceType: string (required, 1..80 chars)
+//   - date: string (required, YYYY-MM-DD, 10 chars)
+//   - timeSlot: string (required, 1..30 chars)
+//   - remarks: string (optional, 0..500 chars)
+//   - status: string (required, enum: Pending, Confirmed, Picked Up, In Progress, Completed, Cancelled)
+//   - assignedDriver: string (required, 1..100 chars; 'Unassigned' on owner create)
+//   - assignedDriverId: string | null (optional, 1..128 chars if non-null; null/absent on owner create)
+//   - pickupLocation: string (required, 1..250 chars)
+//   - estimatedCost: number (required, 0..10000000)
+//   - invoiceStatus: string (required, enum: Pending, Issued, Paid, Cancelled, Refunded; 'Pending' on owner create)
+//   - createdAt: timestamp (required on create, recent; immutable on update)
+//   - updatedAt: timestamp (required, recent)
+//
+// ---------------------------------------------------------------
+// Collection: reminders
+// Document ID: {reminderId} (e.g., rem-4001)
+// Fields:
+//   - id: string (optional, 1..64 chars, must equal reminderId, immutable)
+//   - ownerId: string (required, 1..128 chars, == auth.uid on owner create, immutable)
+//   - vehicleId: string | null (optional, 1..64 chars if non-null)
+//   - vehicleLabel: string (required, 1..120 chars)
+//   - title: string (required, 1..150 chars)
+//   - dueMileage: int (required, 0..2100000)
+//   - dueDate: string (required, YYYY-MM-DD, 10 chars)
+//   - priority: string (required, enum: Low, Medium, High, Urgent)
+//   - completed: bool (required)
+//   - createdAt: timestamp (required on create, recent; immutable on update)
+//   - updatedAt: timestamp (required, recent)
+//
+// ---------------------------------------------------------------
+// Collection: users
+// Document ID: {userId} (Firebase Auth UID)
+// Contains PII (email, phone, address): strictly owner-only or admin read.
+// Fields:
+//   - uid: string (required, 1..128 chars, must equal userId, immutable)
+//   - displayName: string (required, 1..100 chars)
+//   - email: string (required, valid email, max 254 chars)
+//   - phone: string (optional, 7..30 chars, valid phone format)
+//   - address: string (optional, 0..250 chars)
+//   - city: string (optional, 1..80 chars)
+//   - photoUrl: string (optional, valid https:// URL, max 500 chars)
+//   - role: string (required, enum: owner, workshop, driver, admin; 'owner' on self-create, immutable for non-admins)
+//   - workshopId: string | null (optional, 1..64 chars if non-null; admin-managed, immutable for non-admins)
+//   - createdAt: timestamp (required on create, recent; immutable on update)
+//   - updatedAt: timestamp (required, recent)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions — Authentication & RBAC
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && userId is string && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.ownerId;
+    }
+
+    function hasClaimRole(role) {
+      return isAuthenticated() &&
+        ('role' in request.auth.token) &&
+        request.auth.token.role == role;
+    }
+
+    function isAdmin() {
+      return hasClaimRole('admin');
+    }
+
+    function isWorkshopManager() {
+      return hasClaimRole('workshop');
+    }
+
+    function isDriver() {
+      return hasClaimRole('driver');
+    }
+
+    function isAssignedWorkshop(data) {
+      return isWorkshopManager() &&
+        ('workshopId' in request.auth.token) &&
+        request.auth.token.workshopId is string &&
+        data.workshopId == request.auth.token.workshopId;
+    }
+
+    function isAssignedDriver(data) {
+      return isDriver() && data.assignedDriverId == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Helper Functions — Ownership & Field Immutability
+    // ===============================================================
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function ownerIdUnchanged() {
+      return ('ownerId' in request.resource.data) &&
+        request.resource.data.ownerId == request.auth.uid;
+    }
+
+    function ownerIdNotModified() {
+      return ('ownerId' in request.resource.data) &&
+        ('ownerId' in resource.data) &&
+        request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Helper Functions — Schema, Type & Constraint Validators
+    // ===============================================================
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string &&
+         data[field].size() >= minLen &&
+         data[field].size() <= maxLen);
+    }
+
+    function isValidNullableString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+         data[field].size() >= minLen &&
+         data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalId(data, docId) {
+      return !('id' in data) ||
+        (data.id is string && data.id == docId && data.id.size() >= 1 && data.id.size() <= 64);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 5 &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidPhone(phone) {
+      return phone is string &&
+        phone.size() >= 7 &&
+        phone.size() <= 30 &&
+        phone.matches("^[+0-9()\\s-]{7,30}$");
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string &&
+        url.size() >= 10 &&
+        url.size() <= 500 &&
+        url.matches("^https://.*");
+    }
+
+    function isValidCalendarDate(dateStr) {
+      return dateStr is string &&
+        dateStr.size() == 10 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    function isValidIsoTimestampString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() >= 20 &&
+        dateStr.size() <= 32 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$");
+    }
+
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    // Accepts Firestore timestamps on client writes and preserves compatibility
+    // with ISO 8601 createdAt values seeded by the Admin SDK on updates.
+    function isValidCreatedAtValue(val) {
+      return val is timestamp || isValidIsoTimestampString(val);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidWorkshop(data, workshopId) {
+      let allowedServices = [
+        'General Service',
+        'Oil Change',
+        'Engine Repair',
+        'Brake Service',
+        'AC Service',
+        'Electrical Repair',
+        'Tyre Service',
+        'Car Wash',
+        'Diagnostics',
+        'Suspension Repair',
+        'Transmission Service',
+        'Battery Service',
+        'Wheel Alignment',
+        'Detailing',
+        'Inspection',
+        'Body & Paint'
+      ];
+      return hasOnlyAllowedFields([
+          'id', 'name', 'location', 'city', 'phone',
+          'rating', 'verified', 'openHours', 'services',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'name', 'location', 'city', 'phone',
+          'rating', 'verified', 'openHours', 'services',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidOptionalId(data, workshopId) &&
+        isNonEmptyString(data.name, 1, 120) &&
+        isNonEmptyString(data.location, 1, 200) &&
+        isNonEmptyString(data.city, 1, 80) &&
+        isValidPhone(data.phone) &&
+        data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+        data.verified is bool &&
+        isNonEmptyString(data.openHours, 1, 80) &&
+        data.services is list &&
+        data.services.size() >= 1 &&
+        data.services.size() <= 20 &&
+        data.services.hasOnly(allowedServices) &&
+        isValidCreatedAtValue(data.createdAt) &&
+        isRecent(data.updatedAt);
+    }
+
+    function isValidVehicle(data, vehicleId) {
+      return hasOnlyAllowedFields([
+          'id', 'ownerId', 'ownerName', 'registrationNumber',
+          'make', 'model', 'year', 'type', 'fuelType',
+          'transmission', 'mileage', 'nextServiceMileage',
+          'color', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'ownerId', 'ownerName', 'registrationNumber',
+          'make', 'model', 'year', 'type', 'fuelType',
+          'transmission', 'mileage', 'nextServiceMileage',
+          'color', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidOptionalId(data, vehicleId) &&
+        isNonEmptyString(data.ownerId, 1, 128) &&
+        isNonEmptyString(data.ownerName, 1, 100) &&
+        isNonEmptyString(data.registrationNumber, 2, 24) &&
+        data.registrationNumber.matches("^[A-Za-z0-9\\s-]{2,24}$") &&
+        isNonEmptyString(data.make, 1, 60) &&
+        isNonEmptyString(data.model, 1, 80) &&
+        data.year is int && data.year >= 1980 && data.year <= 2035 &&
+        data.type in ['Car', 'SUV', 'Truck', 'Van', 'Hatchback', 'Sedan', 'Motorcycle', 'Pickup', 'Other'] &&
+        data.fuelType in ['Petrol', 'Diesel', 'Hybrid', 'Electric', 'CNG', 'LPG'] &&
+        data.transmission in ['Automatic', 'Manual', 'CVT', 'Semi-Automatic'] &&
+        data.mileage is int && data.mileage >= 0 && data.mileage <= 2000000 &&
+        data.nextServiceMileage is int &&
+        data.nextServiceMileage >= data.mileage &&
+        data.nextServiceMileage <= 2100000 &&
+        isNonEmptyString(data.color, 1, 40) &&
+        isValidCreatedAtValue(data.createdAt) &&
+        isRecent(data.updatedAt);
+    }
+
+    function isValidBookingStatus(status) {
+      return status in ['Pending', 'Confirmed', 'Picked Up', 'In Progress', 'Completed', 'Cancelled'];
+    }
+
+    function isValidBookingStatusTransition(prevStatus, nextStatus) {
+      return prevStatus == nextStatus ||
+        (prevStatus == 'Pending' && nextStatus in ['Confirmed', 'Cancelled']) ||
+        (prevStatus == 'Confirmed' && nextStatus in ['Picked Up', 'In Progress', 'Cancelled']) ||
+        (prevStatus == 'Picked Up' && nextStatus in ['In Progress', 'Cancelled']) ||
+        (prevStatus == 'In Progress' && nextStatus in ['Completed', 'Cancelled']);
+    }
+
+    function isValidDriverStatusTransition(prevStatus, nextStatus) {
+      return prevStatus == nextStatus ||
+        (prevStatus == 'Confirmed' && nextStatus == 'Picked Up') ||
+        (prevStatus == 'Picked Up' && nextStatus == 'In Progress') ||
+        (prevStatus == 'In Progress' && nextStatus == 'Completed');
+    }
+
+    function isValidBooking(data, bookingId) {
+      return hasOnlyAllowedFields([
+          'id', 'ownerId', 'ownerName', 'vehicleId', 'vehicleLabel',
+          'workshopId', 'workshopName', 'workshopLocation',
+          'serviceType', 'date', 'timeSlot', 'remarks',
+          'status', 'assignedDriver', 'assignedDriverId',
+          'pickupLocation', 'estimatedCost', 'invoiceStatus',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'ownerId', 'ownerName', 'vehicleLabel',
+          'workshopName', 'workshopLocation',
+          'serviceType', 'date', 'timeSlot',
+          'status', 'assignedDriver', 'pickupLocation',
+          'estimatedCost', 'invoiceStatus',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidOptionalId(data, bookingId) &&
+        isNonEmptyString(data.ownerId, 1, 128) &&
+        isNonEmptyString(data.ownerName, 1, 100) &&
+        isValidNullableString(data, 'vehicleId', 1, 64) &&
+        isNonEmptyString(data.vehicleLabel, 1, 120) &&
+        isValidNullableString(data, 'workshopId', 1, 64) &&
+        isNonEmptyString(data.workshopName, 1, 120) &&
+        isNonEmptyString(data.workshopLocation, 1, 200) &&
+        isNonEmptyString(data.serviceType, 1, 80) &&
+        isValidCalendarDate(data.date) &&
+        isNonEmptyString(data.timeSlot, 1, 30) &&
+        isValidOptionalString(data, 'remarks', 0, 500) &&
+        isValidBookingStatus(data.status) &&
+        isNonEmptyString(data.assignedDriver, 1, 100) &&
+        isValidNullableString(data, 'assignedDriverId', 1, 128) &&
+        isNonEmptyString(data.pickupLocation, 1, 250) &&
+        data.estimatedCost is number && data.estimatedCost >= 0 && data.estimatedCost <= 10000000 &&
+        data.invoiceStatus in ['Pending', 'Issued', 'Paid', 'Cancelled', 'Refunded'] &&
+        isValidCreatedAtValue(data.createdAt) &&
+        isRecent(data.updatedAt);
+    }
+
+    function isValidReminder(data, reminderId) {
+      return hasOnlyAllowedFields([
+          'id', 'ownerId', 'vehicleId', 'vehicleLabel',
+          'title', 'dueMileage', 'dueDate',
+          'priority', 'completed',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'ownerId', 'vehicleLabel', 'title',
+          'dueMileage', 'dueDate', 'priority', 'completed',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidOptionalId(data, reminderId) &&
+        isNonEmptyString(data.ownerId, 1, 128) &&
+        isValidNullableString(data, 'vehicleId', 1, 64) &&
+        isNonEmptyString(data.vehicleLabel, 1, 120) &&
+        isNonEmptyString(data.title, 1, 150) &&
+        data.dueMileage is int && data.dueMileage >= 0 && data.dueMileage <= 2100000 &&
+        isValidCalendarDate(data.dueDate) &&
+        data.priority in ['Low', 'Medium', 'High', 'Urgent'] &&
+        data.completed is bool &&
+        isValidCreatedAtValue(data.createdAt) &&
+        isRecent(data.updatedAt);
+    }
+
+    function isValidUser(data, userId) {
+      return hasOnlyAllowedFields([
+          'uid', 'displayName', 'email', 'phone',
+          'address', 'city', 'photoUrl',
+          'role', 'workshopId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'uid', 'displayName', 'email', 'role',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == userId && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        isNonEmptyString(data.displayName, 1, 100) &&
+        isValidEmail(data.email) &&
+        (!('phone' in data) || isValidPhone(data.phone)) &&
+        isValidOptionalString(data, 'address', 0, 250) &&
+        isValidOptionalString(data, 'city', 1, 80) &&
+        (!('photoUrl' in data) || isValidHttpsUrl(data.photoUrl)) &&
+        data.role in ['owner', 'workshop', 'driver', 'admin'] &&
+        isValidNullableString(data, 'workshopId', 1, 64) &&
+        isValidCreatedAtValue(data.createdAt) &&
+        isRecent(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Workshops: authenticated users may read verified workshops;
+    // only admins (via custom claim) may create, update, or delete.
+    match /workshops/{workshopId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.verified == true || isAdmin());
+
+      allow create: if isAdmin() &&
+        isValidWorkshop(request.resource.data, workshopId) &&
+        isRecent(request.resource.data.createdAt);
+
+      allow update: if isAdmin() &&
+        isValidWorkshop(request.resource.data, workshopId) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']);
+
+      allow delete: if isAdmin();
+    }
+
+    // Vehicles: owner-scoped CRUD (plus admin oversight) with strict schema validation.
+    match /vehicles/{vehicleId} {
+      allow read: if isDocOwner() || isAdmin();
+
+      allow create: if isAuthenticated() &&
+        isValidVehicle(request.resource.data, vehicleId) &&
+        isRecent(request.resource.data.createdAt) &&
+        (ownerIdUnchanged() || isAdmin());
+
+      allow update: if isAuthenticated() &&
+        (isDocOwner() || isAdmin()) &&
+        isValidVehicle(request.resource.data, vehicleId) &&
+        ownerIdNotModified() &&
+        areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt']);
+
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    // Bookings: owner, assigned workshop manager, assigned driver, or admin.
+    match /bookings/{bookingId} {
+      allow read: if isDocOwner() ||
+        isAssignedWorkshop(resource.data) ||
+        isAssignedDriver(resource.data) ||
+        isAdmin();
+
+      allow create: if isAuthenticated() &&
+        isValidBooking(request.resource.data, bookingId) &&
+        isRecent(request.resource.data.createdAt) &&
+        (
+          (
+            ownerIdUnchanged() &&
+            request.resource.data.status == 'Pending' &&
+            request.resource.data.invoiceStatus == 'Pending' &&
+            request.resource.data.assignedDriver == 'Unassigned' &&
+            (!('assignedDriverId' in request.resource.data) || request.resource.data.assignedDriverId == null)
+          ) ||
+          isAdmin()
+        );
+
+      allow update: if isAuthenticated() &&
+        isValidBooking(request.resource.data, bookingId) &&
+        ownerIdNotModified() &&
+        areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt']) &&
+        (
+          // Owner may only update remarks or cancel before pickup/service begins.
+          (
+            isDocOwner() &&
+            resource.data.status in ['Pending', 'Confirmed'] &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'remarks', 'updatedAt']) &&
+            (
+              request.resource.data.status == resource.data.status ||
+              request.resource.data.status == 'Cancelled'
+            )
+          ) ||
+          // Assigned workshop manager may progress status, assign driver, and update cost/invoice/remarks.
+          (
+            isAssignedWorkshop(resource.data) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status', 'assignedDriver', 'assignedDriverId',
+              'estimatedCost', 'invoiceStatus', 'remarks', 'updatedAt'
+            ]) &&
+            isValidBookingStatusTransition(resource.data.status, request.resource.data.status)
+          ) ||
+          // Assigned driver may update pickup/delivery status milestones and remarks only.
+          (
+            isAssignedDriver(resource.data) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'remarks', 'updatedAt']) &&
+            isValidDriverStatusTransition(resource.data.status, request.resource.data.status)
+          ) ||
+          // Admin may manage booking updates within valid state transitions.
+          (
+            isAdmin() &&
+            isValidBookingStatusTransition(resource.data.status, request.resource.data.status)
+          )
+        );
+
+      allow delete: if isAdmin() ||
+        (isDocOwner() && resource.data.status in ['Pending', 'Cancelled']);
+    }
+
+    // Maintenance Reminders: owner-scoped CRUD (plus admin oversight).
+    match /reminders/{reminderId} {
+      allow read: if isDocOwner() || isAdmin();
+
+      allow create: if isAuthenticated() &&
+        isValidReminder(request.resource.data, reminderId) &&
+        isRecent(request.resource.data.createdAt) &&
+        (ownerIdUnchanged() || isAdmin());
+
+      allow update: if isAuthenticated() &&
+        (isDocOwner() || isAdmin()) &&
+        isValidReminder(request.resource.data, reminderId) &&
+        ownerIdNotModified() &&
+        areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt']);
+
+      allow delete: if isDocOwner() || isAdmin();
+    }
+
+    // User Profiles: contains PII; strictly owner or admin read/write.
+    // Non-admins cannot self-assign or elevate `role` or `workshopId`.
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      allow create: if isAuthenticated() &&
+        isValidUser(request.resource.data, userId) &&
+        isRecent(request.resource.data.createdAt) &&
+        (
+          (
+            isOwner(userId) &&
+            uidUnchanged() &&
+            request.resource.data.role == 'owner' &&
+            (!('workshopId' in request.resource.data) || request.resource.data.workshopId == null)
+          ) ||
+          isAdmin()
+        );
+
+      allow update: if isAuthenticated() &&
+        isValidUser(request.resource.data, userId) &&
+        uidNotModified() &&
+        (
+          (
+            isOwner(userId) &&
+            areImmutableFieldsUnchanged(['uid', 'role', 'workshopId', 'createdAt'])
+          ) ||
+          (
+            isAdmin() &&
+            areImmutableFieldsUnchanged(['uid', 'createdAt'])
+          )
+        );
+
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // ===============================================================
+    // Explicit Catch-All Default Deny
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

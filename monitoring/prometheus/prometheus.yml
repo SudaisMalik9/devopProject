@@ -1,0 +1,36 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: "smart-auto-care-cluster"
+    env: "production"
+
+rule_files:
+  - "/etc/prometheus/alert-rules.yml"
+
+scrape_configs:
+  - job_name: "smart-auto-care-backend"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets: ["backend:5000"]
+        labels:
+          service: "smart-auto-care-backend"
+
+  - job_name: "smart-auto-care-worker"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets: ["worker:5001"]
+        labels:
+          service: "smart-auto-care-worker"
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+# Optional: Grafana Cloud Free Tier Remote Write
+# Uncomment and supply your Grafana Cloud credentials (never commit real API keys):
+# remote_write:
+#   - url: "<GRAFANA_CLOUD_PROM_URL>"
+#     basic_auth:
+#       username: "<GRAFANA_CLOUD_PROM_USER>"
+#       password: "<GRAFANA_CLOUD_API_KEY>"
