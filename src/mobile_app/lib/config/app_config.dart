@@ -1,10 +1,10 @@
 class AppConfig {
-  /// Default backend URL for Android Emulator (`10.0.2.2` maps to host `localhost`).
+  /// Default backend URL points to the live Smart Auto Care production API.
   /// Override at build time with:
-  ///   flutter run --dart-define=API_BASE_URL=https://your-live-api.onrender.com
+  ///   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5000
   static String apiBaseUrl = const String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:5000',
+    defaultValue: 'https://devopproject-b48w4eqt.back4.app',
   );
 
   /// Fallback version label shown before live `/health` response arrives.
