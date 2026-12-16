@@ -27,3 +27,6 @@ src/mobile_app/.flutter-plugins-dependencies
 Thumbs.db
 .vscode/
 .idea/
+**/.idea/
+*.iml
+**/*.iml

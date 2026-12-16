@@ -46,7 +46,7 @@ jobs:
           npm test
 
   # ============================================================================
-  # Stage 1B: Flutter Mobile App Static Analysis & Widget Tests
+  # Stage 1B: Flutter Mobile App Static Analysis, Widget Tests & Release APK
   # ============================================================================
   mobile-ci:
     name: Flutter Mobile App CI
@@ -54,6 +54,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Java 17 (for Android APK build)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
       - name: Setup Flutter SDK
         uses: subosito/flutter-action@v2
@@ -67,6 +73,17 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
+
+      - name: Build Android Release APK
+        working-directory: src/mobile_app
+        run: flutter build apk --release
+
+      - name: Upload Smart Auto Care APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-auto-care-android-apk
+          path: src/mobile_app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
 
   # ============================================================================
   # Stage 2: Docker Multi-Stage Build, Non-Root Check & Trivy Security Scan
