@@ -277,5 +277,6 @@ Add these secrets under **Repository Settings -> Secrets and variables -> Action
 
 ## 10. Team Member Contributions
 
-- **Sudais Malik** — Project Lead, DevOps Architecture, Smart Auto Care Mobile Backend REST API, CI/CD Pipeline (GitHub Actions + GHCR + Trivy), Kubernetes Orchestration, Firebase Cloud Firestore Integration
-- **Mustafa Tahir** — Smart Auto Care Flutter Mobile Application, Maintenance Worker Microservice, Automated Testing, Full-Stack Observability (Prometheus, Loki, Promtail, Grafana Dashboards & Alerting)
+- **Sudais Malik** ([@SudaisMalik9](https://github.com/SudaisMalik9)) — Project Lead, DevOps Architecture, CI/CD Pipeline (GitHub Actions + GHCR + Trivy), Kubernetes Orchestration, Firebase Cloud Firestore Integration
+- **Mustafa Tahir** ([@mustafatahir113](https://github.com/mustafatahir113)) — Smart Auto Care Flutter Mobile Application, Full-Stack Observability (Prometheus, Loki, Promtail, Grafana Dashboards & Alerting)
+- **Salman Yousafzai** ([@salmanak20](https://github.com/salmanak20)) — Smart Auto Care Mobile Backend REST API, Maintenance Worker Microservice, Docker Containerization & Automated Testing
