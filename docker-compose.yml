@@ -3,8 +3,6 @@ services:
     build:
       context: .
       dockerfile: docker/backend.Dockerfile
-      args:
-        APP_VERSION: ${APP_VERSION:-v1.0.0}
     container_name: smart-auto-care-backend
     restart: unless-stopped
     ports:
@@ -12,7 +10,7 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: 5000
-      APP_VERSION: ${APP_VERSION:-v1.0.0}
+      APP_VERSION: ${APP_VERSION:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
       FIREBASE_SERVICE_ACCOUNT_JSON: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}

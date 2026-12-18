@@ -13,12 +13,10 @@ RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit
 # ==============================================================================
 FROM node:22-alpine AS production
 
-ARG APP_VERSION=v1.0.0
 ARG GIT_COMMIT_SHA=local
 
 ENV NODE_ENV=production \
     PORT=5000 \
-    APP_VERSION=${APP_VERSION} \
     GIT_COMMIT_SHA=${GIT_COMMIT_SHA}
 
 WORKDIR /app
